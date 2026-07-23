@@ -57,7 +57,7 @@ export interface Aria2Methods {
   changeOption: (gid: string, options: object) => Promise<string>;
 }
 
-export type RPCResponse<T = any> = {
+export type RPCResponse<T = unknown> = {
   id: string | number;
   jsonrpc: '2.0';
   result?: T;
@@ -65,4 +65,4 @@ export type RPCResponse<T = any> = {
     code: number;
     message: string;
   };
-} 
+}

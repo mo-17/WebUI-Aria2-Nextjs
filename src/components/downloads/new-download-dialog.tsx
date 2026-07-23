@@ -8,7 +8,6 @@ import { FileSelector } from './file-selector';
 import { UploadIcon, Settings2Icon } from 'lucide-react';
 import { formatBytes } from '@/lib/utils/format';
 import type { DownloadFile } from '@/types/aria2';
-import { useDownloadsStore } from '@/store/downloads';
 interface NewDownloadDialogProps {
   isOpen: boolean;
   onClose: () => void;
@@ -47,7 +46,6 @@ export function NewDownloadDialog({ isOpen, onClose }: NewDownloadDialogProps) {
   const settings = useSettingsStore();
   const aria2 = useAria2(process.env.NEXT_PUBLIC_ARIA2_URL || 'ws://localhost:6800/jsonrpc');
   const { addNotification } = useNotificationsStore();
-  const { setDownloads, stopped } = useDownloadsStore();
   
   const handleFileChange = useCallback(async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];

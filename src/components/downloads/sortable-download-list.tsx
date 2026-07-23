@@ -54,7 +54,6 @@ export function SortableDownloadList({
       collisionDetection={closestCenter}
       onDragEnd={handleDragEnd}
     >
-      {/* @ts-expect-error - SortableContext 的类型定义与 React 18 不完全兼容 */}
       <SortableContext
         items={downloads.map((item) => item.gid)}
         strategy={verticalListSortingStrategy}

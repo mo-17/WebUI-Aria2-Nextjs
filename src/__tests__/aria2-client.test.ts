@@ -29,7 +29,7 @@ class MockWebSocket {
 }
 
 // Mock global WebSocket
-global.WebSocket = MockWebSocket as any;
+global.WebSocket = MockWebSocket as unknown as typeof WebSocket;
 
 describe('Aria2Client', () => {
   let client: Aria2Client;
