@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useReducer } from 'react';
 import {
   LineChart,
   Line,
@@ -23,8 +23,13 @@ interface SpeedChartProps {
   uploadSpeed: string;
 }
 
+function speedDataReducer(prevData: SpeedData[], nextDataPoint: SpeedData) {
+  const newData = [...prevData, nextDataPoint];
+  return newData.length > 30 ? newData.slice(-30) : newData;
+}
+
 export function SpeedChart({ downloadSpeed, uploadSpeed }: SpeedChartProps) {
-  const [data, setData] = useState<SpeedData[]>([]);
+  const [data, addDataPoint] = useReducer(speedDataReducer, []);
 
   useEffect(() => {
     const now = new Date();
@@ -34,26 +39,20 @@ export function SpeedChart({ downloadSpeed, uploadSpeed }: SpeedChartProps) {
       second: '2-digit',
     });
 
-    setData((prevData) => {
-      const newData = [
-        ...prevData,
-        {
-          time,
-          download: parseInt(downloadSpeed, 10),
-          upload: parseInt(uploadSpeed, 10),
-        },
-      ];
-
-      // 保持最近 30 个数据点
-      if (newData.length > 30) {
-        return newData.slice(-30);
-      }
-      return newData;
+    addDataPoint({
+      time,
+      download: parseInt(downloadSpeed, 10),
+      upload: parseInt(uploadSpeed, 10),
     });
   }, [downloadSpeed, uploadSpeed]);
 
   const formatSpeed = (value: number) => {
     return formatBytes(value);
+  };
+
+  const formatTooltipSpeed = (value: unknown) => {
+    const numericValue = typeof value === 'number' ? value : Number(value ?? 0);
+    return [`${formatBytes(numericValue)}/s`];
   };
 
   return (
@@ -72,7 +71,7 @@ export function SpeedChart({ downloadSpeed, uploadSpeed }: SpeedChartProps) {
             tick={{ fontSize: 12 }}
           />
           <Tooltip
-            formatter={(value: number) => [formatBytes(value) + '/s']}
+            formatter={formatTooltipSpeed}
             labelStyle={{ fontSize: 12 }}
           />
           <Line

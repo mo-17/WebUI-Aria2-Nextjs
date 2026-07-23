@@ -103,7 +103,7 @@ export class Aria2Client implements Aria2Methods {
             reject(new Error('Request timeout'));
           }, 10000); // 10秒超时
 
-          this.callbacks.set(id, (response: RPCResponse<T>) => {
+          this.callbacks.set(id, (response: RPCResponse) => {
             clearTimeout(timeoutId);
             if (response.error) {
               reject(new Error(response.error.message));

@@ -6,7 +6,7 @@ import { persist } from 'zustand/middleware';
 
 type Language = 'en' | 'zh';
 type Messages = typeof en;
-type NestedMessages = Messages | string;
+type NestedMessages = string | { [key: string]: NestedMessages };
 
 interface I18nState {
   language: Language;

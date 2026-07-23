@@ -1,11 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Aria2Client } from '@/lib/aria2/client';
 import { useDownloadsStore } from '@/store/downloads';
 
 const POLLING_INTERVAL = 1000; // 1 second
 
 export function useAria2(url: string) {
-  const client = useRef<Aria2Client>(new Aria2Client(url));
+  const client = useMemo(() => new Aria2Client(url), [url]);
   const { setDownloads, updateGlobalStats } = useDownloadsStore();
 
   useEffect(() => {
@@ -13,10 +13,10 @@ export function useAria2(url: string) {
       try {
         // 并行获取所有数据
         const [active, waiting, stopped, stats] = await Promise.all([
-          client.current.tellActive(),
-          client.current.tellWaiting(0, 1000),
-          client.current.tellStopped(0, 1000),
-          client.current.getGlobalStat()
+          client.tellActive(),
+          client.tellWaiting(0, 1000),
+          client.tellStopped(0, 1000),
+          client.getGlobalStat(),
         ]);
         // console.log('active', active);
         // 直接更新状态
@@ -39,7 +39,7 @@ export function useAria2(url: string) {
     return () => {
       clearInterval(intervalId);
     };
-  }, [setDownloads, updateGlobalStats]);
+  }, [client, setDownloads, updateGlobalStats]);
 
-  return client.current;
-} 
+  return client;
+}
